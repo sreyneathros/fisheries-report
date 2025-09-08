@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fisheries Report</title>
+    <!-- Use Tailwind CSS for easy styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Import a Khmer font from Google Fonts for correct display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Include the html2pdf.js library from a CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Custom styles for better readability and aesthetics */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .container {
+            max-width: 1200px;
+        }
+        th, td {
+            /* No default padding here, using Tailwind classes instead */
+        }
+        th {
+            background-color: #e5e7eb;
+            font-weight: 600;
+        }
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+        .filter-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='currentColor'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M8.25 15L12 18.75L15.75 15M8.25 8.25L12 4.5L15.75 8.25'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1.25rem;
+        }
+        /* Style for the header and other text in the Khmer language */
+        .khmer-font {
+            font-family: 'Battambang', cursive;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+
+    <div id="printableContent" class="container mx-auto bg-white rounded-xl shadow-lg p-6 md:p-10">
+        <!-- Report Header -->
+        <header class="text-center mb-10">
+            <h1 id="report-title" class="text-3xl md:text-5xl font-extrabold text-gray-800 khmer-font">របាយការណ៍ផលិតផលជលផលផ្គត់ផ្គង់</h1>
+            <p class="text-xl md:text-2xl text-gray-600 mt-2">Fisheries Product Supply Report</p>
+        </header>
+
+        <!-- Filters Section -->
+        <section class="mb-8 p-6 bg-gray-50 rounded-lg shadow-inner flex flex-wrap gap-4 items-center">
+            <div class="flex-1 min-w-[150px]">
+                <label for="year-select" class="block text-sm font-medium text-gray-700">Year:</label>
+                <select id="year-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 filter-select p-2">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="flex-1 min-w-[150px]">
+                <label for="quarter-select" class="block text-sm font-medium text-gray-700">Quarter:</label>
+                <select id="quarter-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 filter-select p-2">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="flex-1 min-w-[150px]">
+                <label for="month-select" class="block text-sm font-medium text-gray-700">Month:</label>
+                <select id="month-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 filter-select p-2">
+                    <option value="all">All</option>
+                </select>
+            </div>
+
+            <div class="flex-1 min-w-[150px]">
+                <label for="province-select" class="block text-sm font-medium text-gray-700">Province:</label>
+                <select id="province-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 filter-select p-2">
+                    <option value="all">All</option>
+                </select>
+            </div>
+            
+            <!-- New Download Button -->
+            <div class="flex-1 min-w-[150px] self-end mt-4">
+                <button id="download-pdf-btn" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors shadow-md">
+                    Download as PDF
+                </button>
+            </div>
+        </section>
+
+        <!-- Report Table -->
+        <section class="overflow-x-auto rounded-lg shadow-md">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Year</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Quarter</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Month</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Province</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Product</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W1</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W2</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W3</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W4</th>
+                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W5</th>
+                    </tr>
+                </thead>
+                <tbody id="report-body" class="bg-white divide-y divide-gray-200">
+                    <!-- Data will be inserted here by JavaScript -->
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-gray-500">Loading data...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Use a self-invoking anonymous function to keep variables out of the global scope
+        (function() {
+            let data = []; // This will now hold the fetched data
+
+            // Step 1: Get references to the HTML elements
+            const yearSelect = document.getElementById('year-select');
+            const quarterSelect = document.getElementById('quarter-select');
+            const monthSelect = document.getElementById('month-select');
+            const provinceSelect = document.getElementById('province-select');
+            const reportBody = document.getElementById('report-body');
+            const downloadBtn = document.getElementById('download-pdf-btn');
+
+            // Step 2: Function to get unique values for a given field from the loaded data
+            const getUniqueValues = (field) => {
+                const values = data.map(item => item[field]);
+                // Use a Set to get only the unique values and sort them
+                return [...new Set(values)].sort();
+            };
+
+            // Step 3: Function to populate the filter dropdowns
+            const populateFilters = () => {
+                const uniqueYears = getUniqueValues('Year');
+                const uniqueQuarters = getUniqueValues('Quarter');
+                const uniqueMonths = getUniqueValues('MonthName');
+                const uniqueProvinces = getUniqueValues('Province');
+
+                // Helper to create option elements
+                const createOptions = (selectElement, values) => {
+                    selectElement.innerHTML = `<option value="all">All</option>`; // Reset options
+                    values.forEach(value => {
+                        const option = document.createElement('option');
+                        option.value = value;
+                        option.textContent = value;
+                        selectElement.appendChild(option);
+                    });
+                };
+
+                createOptions(yearSelect, uniqueYears);
+                createOptions(quarterSelect, uniqueQuarters);
+                createOptions(monthSelect, uniqueMonths);
+                createOptions(provinceSelect, uniqueProvinces);
+            };
+
+            // Step 4: Function to render the table with filtered data
+            const renderTable = (filteredData) => {
+                reportBody.innerHTML = ''; // Clear the current table body
+                if (filteredData.length === 0) {
+                    const noDataRow = document.createElement('tr');
+                    noDataRow.innerHTML = `<td colspan="10" class="text-center py-4 text-gray-500">No data found.</td>`;
+                    reportBody.appendChild(noDataRow);
+                    return;
+                }
+
+                filteredData.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-100 transition-colors';
+                    row.innerHTML = `
+                        <td class="text-center text-sm text-gray-700 py-1 px-1">${item.Year}</td>
+                        <td class="text-center text-sm text-gray-700 py-1 px-1">${item.Quarter}</td>
+                        <td class="text-center text-sm text-gray-700 khmer-font py-1 px-1">${item.MonthName}</td>
+                        <td class="text-center text-sm text-gray-700 khmer-font py-1 px-1">${item.Province}</td>
+                        <td class="text-center text-sm text-gray-700 khmer-font py-1 px-1">${item.Product}</td>
+                        <td class="text-center text-sm text-gray-700 py-1 px-1">${item.Week1.toFixed(2)}</td>
+                        <td class="text-center text-sm text-gray-700 py-1 px-1">${item.Week2.toFixed(2)}</td>
+                        <td class="text-center text-sm text-gray-700 py-1 px-1">${item.Week3.toFixed(2)}</td>
+                        <td class="text-center text-sm text-gray-700 py-1 px-1">${item.Week4.toFixed(2)}</td>
+                        <td class="text-center text-sm text-gray-700 py-1 px-1">${item.Week5.toFixed(2)}</td>
+                    `;
+                    reportBody.appendChild(row);
+                });
+            };
+
+            // Step 5: Function to handle filtering logic
+            const applyFilters = () => {
+                const year = yearSelect.value;
+                const quarter = quarterSelect.value;
+                const month = monthSelect.value;
+                const province = provinceSelect.value;
+
+                const filtered = data.filter(item => {
+                    const yearMatch = (year === 'all' || item.Year == year);
+                    const quarterMatch = (quarter === 'all' || item.Quarter === quarter);
+                    const monthMatch = (month === 'all' || item.MonthName === month);
+                    const provinceMatch = (province === 'all' || item.Province === province);
+
+                    return yearMatch && quarterMatch && monthMatch && provinceMatch;
+                });
+
+                renderTable(filtered);
+            };
+
+            // Step 6: Function to handle PDF download
+            const downloadPdf = () => {
+                // Change button text and disable to indicate loading
+                downloadBtn.textContent = 'Generating...';
+                downloadBtn.disabled = true;
+
+                // Create a temporary, invisible element to generate the PDF from
+                const pdfContent = document.createElement('div');
+                pdfContent.style.width = '100%';
+                pdfContent.style.padding = '10px';
+                pdfContent.style.backgroundColor = '#fff';
+
+                // Construct the HTML for the PDF with custom styles
+                pdfContent.innerHTML = `
+                    <style>
+                        body { 
+                            font-family: 'Battambang', sans-serif; 
+                            margin: 0;
+                            padding: 0;
+                        }
+                        /* Styles for the table within the PDF */
+                        .pdf-table { 
+                            width: 100%; 
+                            border-collapse: collapse; 
+                        }
+                        .pdf-table th, .pdf-table td { 
+                            padding: 1px; 
+                            border: 1px solid #ccc; 
+                            text-align: center; 
+                            font-size: 12px; /* Smaller font size to fit more columns */
+                        }
+                        .pdf-table th { 
+                            background-color: #f2f2f2; 
+                            font-weight: bold;
+                        }
+                        .khmer-font {
+                            font-family: 'Battambang', cursive;
+                        }
+                        h1 { 
+                            font-family: 'Battambang', sans-serif; 
+                            font-size: 24px; 
+                            text-align: center; 
+                            margin-bottom: 5px;
+                        }
+                        h2 {
+                            font-size: 18px;
+                            text-align: center;
+                            margin-top: 0;
+                            color: #555;
+                        }
+                    </style>
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h1>${document.querySelector('header h1').textContent}</h1>
+                        <h2>Fisheries Product Supply Report</h2>
+                    </div>
+                    <table class="pdf-table">
+                        <thead class="pdf-table-header">
+                            <tr>
+                                <th scope="col">Year</th>
+                                <th scope="col">Quarter</th>
+                                <th scope="col">Month</th>
+                                <th scope="col">Province</th>
+                                <th scope="col">Product</th>
+                                <th scope="col">W1</th>
+                                <th scope="col">W2</th>
+                                <th scope="col">W3</th>
+                                <th scope="col">W4</th>
+                                <th scope="col">W5</th>
+                            </tr>
+                        </thead>
+                        <tbody class="pdf-table-body">
+                            ${document.getElementById('report-body').innerHTML}
+                        </tbody>
+                    </table>
+                `;
+
+                // Add the temporary content to the body to be rendered by html2pdf
+                document.body.appendChild(pdfContent);
+
+                html2pdf(pdfContent, {
+                    margin: 10,
+                    filename: 'Fisheries_Report.pdf',
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, logging: true, dpi: 192, letterRendering: true },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+                    pagebreak: { mode: 'avoid-all' }
+                }).then(() => {
+                    // Remove the temporary content after PDF generation is complete
+                    document.body.removeChild(pdfContent);
+                    // Reset button text and state
+                    downloadBtn.textContent = 'Download as PDF';
+                    downloadBtn.disabled = false;
+                }).catch(error => {
+                    console.error("PDF generation failed:", error);
+                    // Also remove the temporary content in case of an error
+                    document.body.removeChild(pdfContent);
+                    downloadBtn.textContent = 'Download as PDF';
+                    downloadBtn.disabled = false;
+                });
+            };
+
+            // Step 7: Fetch the data and initialize the app
+            const fetchDataAndInitialize = async () => {
+                const n8nDataUrl = 'https://n8n.analyticalx.org/webhook/user_interactive';
+
+                try {
+                    const response = await fetch(n8nDataUrl);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const apiResponse = await response.json();
+                    
+                    if (apiResponse && apiResponse[0] && apiResponse[0].records) {
+                        data = apiResponse[0].records;
+                        
+                        populateFilters();
+                        applyFilters();
+
+                        // Add event listeners to each filter
+                        yearSelect.addEventListener('change', applyFilters);
+                        quarterSelect.addEventListener('change', applyFilters);
+                        monthSelect.addEventListener('change', applyFilters);
+                        provinceSelect.addEventListener('change', applyFilters);
+
+                        // Add event listener for the new download button
+                        downloadBtn.addEventListener('click', downloadPdf);
+                    } else {
+                        throw new Error("Invalid data format received from the API. The expected structure is missing.");
+                    }
+
+                } catch (error) {
+                    console.error("Could not fetch data:", error);
+                    reportBody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-red-500">Failed to load data. Please check the console for details.</td></tr>`;
+                }
+            };
+
+            // Start the process by fetching the data
+            fetchDataAndInitialize();
+        })();
+    </script>
+</body>
+</html>
