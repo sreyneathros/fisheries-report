@@ -4,13 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fisheries Report</title>
-    <!-- Use Tailwind CSS for easy styling -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Import a Khmer font from Google Fonts for correct display -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&display=swap" rel="stylesheet">
-    <!-- Include the html2pdf.js library from a CDN -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         /* Custom styles for better readability and aesthetics */
@@ -42,18 +39,62 @@
         .khmer-font {
             font-family: 'Battambang', cursive;
         }
+        
+        /* Custom styles for the dropdown with checkboxes */
+        .custom-select-container {
+            position: relative;
+            user-select: none;
+        }
+        .custom-select-button {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            cursor: pointer;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .custom-select-dropdown {
+            position: absolute;
+            z-index: 10;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            overflow-y: auto;
+            max-height: 200px;
+            display: none;
+        }
+        .custom-select-dropdown.open {
+            display: block;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+        }
+        .checkbox-item:hover {
+            background-color: #f3f4f6;
+        }
+        .checkbox-item input {
+            margin-right: 8px;
+        }
+        .filter-header {
+            padding: 8px 12px;
+            border-bottom: 1px solid #d1d5db;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body class="bg-gray-100 p-8">
 
-    <div id="printableContent" class="container mx-auto bg-white rounded-xl shadow-lg p-6 md:p-10">
-        <!-- Report Header -->
-        <header class="text-center mb-10">
-            <h1 id="report-title" class="text-3xl md:text-5xl font-extrabold text-gray-800 khmer-font">របាយការណ៍ផលិតផលជលផលផ្គត់ផ្គង់</h1>
-            <p class="text-xl md:text-2xl text-gray-600 mt-2">Fisheries Product Supply Report</p>
-        </header>
-
-        <!-- Filters Section -->
+    <div class="container mx-auto bg-white rounded-xl shadow-lg p-6 md:p-10">
         <section class="mb-8 p-6 bg-gray-50 rounded-lg shadow-inner flex flex-wrap gap-4 items-center">
             <div class="flex-1 min-w-[150px]">
                 <label for="year-select" class="block text-sm font-medium text-gray-700">Year:</label>
@@ -69,21 +110,40 @@
                 </select>
             </div>
 
-            <div class="flex-1 min-w-[150px]">
-                <label for="month-select" class="block text-sm font-medium text-gray-700">Month:</label>
-                <select id="month-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 filter-select p-2">
-                    <option value="all">All</option>
-                </select>
+            <div class="flex-1 min-w-[150px] custom-select-container">
+                <label class="block text-sm font-medium text-gray-700">Month:</label>
+                <div id="month-select-button" class="custom-select-button bg-white mt-1">
+                    <span id="month-display-text">All</span>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="month-select-dropdown" class="custom-select-dropdown">
+                    <div class="checkbox-item filter-header">
+                        <label class="font-bold cursor-pointer flex items-center">
+                            <input type="checkbox" id="month-all-checkbox" class="form-checkbox h-4 w-4 text-indigo-600 transition duration-150 ease-in-out mr-2">
+                            Select All
+                        </label>
+                    </div>
+                    <div id="month-checkbox-list"></div>
+                </div>
             </div>
 
-            <div class="flex-1 min-w-[150px]">
-                <label for="province-select" class="block text-sm font-medium text-gray-700">Province:</label>
-                <select id="province-select" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 filter-select p-2">
-                    <option value="all">All</option>
-                </select>
+            <div class="flex-1 min-w-[150px] custom-select-container">
+                <label class="block text-sm font-medium text-gray-700">Province:</label>
+                <div id="province-select-button" class="custom-select-button bg-white mt-1">
+                    <span id="province-display-text">All</span>
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+                <div id="province-select-dropdown" class="custom-select-dropdown">
+                    <div class="checkbox-item filter-header">
+                        <label class="font-bold cursor-pointer flex items-center">
+                            <input type="checkbox" id="province-all-checkbox" class="form-checkbox h-4 w-4 text-indigo-600 transition duration-150 ease-in-out mr-2">
+                            Select All
+                        </label>
+                    </div>
+                    <div id="province-checkbox-list"></div>
+                </div>
             </div>
             
-            <!-- New Download Button -->
             <div class="flex-1 min-w-[150px] self-end mt-4">
                 <button id="download-pdf-btn" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors shadow-md">
                     Download as PDF
@@ -91,88 +151,130 @@
             </div>
         </section>
 
-        <!-- Report Table -->
-        <section class="overflow-x-auto rounded-lg shadow-md">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-200">
-                    <tr>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Year</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Quarter</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Month</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Province</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Product</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W1</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W2</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W3</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W4</th>
-                        <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W5</th>
-                    </tr>
-                </thead>
-                <tbody id="report-body" class="bg-white divide-y divide-gray-200">
-                    <!-- Data will be inserted here by JavaScript -->
-                    <tr>
-                        <td colspan="10" class="text-center py-4 text-gray-500">Loading data...</td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
+        <div id="reportContent">
+            <header class="text-center mb-10">
+                <h1 id="report-title" class="text-3xl md:text-5xl font-extrabold text-gray-800 khmer-font">របាយការណ៍ផលិតផលជលផលផ្គត់ផ្គង់</h1>
+                <p class="text-xl md:text-2xl text-gray-600 mt-2">Fisheries Product Supply Report</p>
+            </header>
+
+            <section class="overflow-x-auto rounded-lg shadow-md">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-200">
+                        <tr>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Year</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Quarter</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Month</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Province</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">Product</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W1</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W2</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W3</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W4</th>
+                            <th scope="col" class="py-1 px-1 text-center text-xs font-bold text-gray-600 uppercase tracking-wider">W5</th>
+                        </tr>
+                    </thead>
+                    <tbody id="report-body" class="bg-white divide-y divide-gray-200">
+                        <tr>
+                            <td colspan="10" class="text-center py-4 text-gray-500">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
     </div>
 
-    <!-- JavaScript logic -->
     <script>
-        // Use a self-invoking anonymous function to keep variables out of the global scope
         (function() {
-            let data = []; // This will now hold the fetched data
+            let data = [];
 
-            // Step 1: Get references to the HTML elements
+            // Step 1: Get references to all HTML elements
             const yearSelect = document.getElementById('year-select');
             const quarterSelect = document.getElementById('quarter-select');
-            const monthSelect = document.getElementById('month-select');
-            const provinceSelect = document.getElementById('province-select');
             const reportBody = document.getElementById('report-body');
             const downloadBtn = document.getElementById('download-pdf-btn');
 
-            // Step 2: Function to get unique values for a given field from the loaded data
+            // Month elements
+            const monthButton = document.getElementById('month-select-button');
+            const monthDropdown = document.getElementById('month-select-dropdown');
+            const monthDisplayText = document.getElementById('month-display-text');
+            const monthAllCheckbox = document.getElementById('month-all-checkbox');
+            const monthCheckboxList = document.getElementById('month-checkbox-list');
+
+            // Province elements
+            const provinceButton = document.getElementById('province-select-button');
+            const provinceDropdown = document.getElementById('province-select-dropdown');
+            const provinceDisplayText = document.getElementById('province-display-text');
+            const provinceAllCheckbox = document.getElementById('province-all-checkbox');
+            const provinceCheckboxList = document.getElementById('province-checkbox-list');
+
+            // Step 2: Function to get unique values for a given field
             const getUniqueValues = (field) => {
                 const values = data.map(item => item[field]);
-                // Use a Set to get only the unique values and sort them
                 return [...new Set(values)].sort();
             };
 
-            // Step 3: Function to populate the filter dropdowns
-            const populateFilters = () => {
-                const uniqueYears = getUniqueValues('Year');
-                const uniqueQuarters = getUniqueValues('Quarter');
-                const uniqueMonths = getUniqueValues('MonthName');
-                const uniqueProvinces = getUniqueValues('Province');
-
-                // Helper to create option elements
-                const createOptions = (selectElement, values) => {
-                    selectElement.innerHTML = `<option value="all">All</option>`; // Reset options
-                    values.forEach(value => {
-                        const option = document.createElement('option');
-                        option.value = value;
-                        option.textContent = value;
-                        selectElement.appendChild(option);
-                    });
-                };
-
-                createOptions(yearSelect, uniqueYears);
-                createOptions(quarterSelect, uniqueQuarters);
-                createOptions(monthSelect, uniqueMonths);
-                createOptions(provinceSelect, uniqueProvinces);
+            // Step 3: Function to create a checkbox list
+            const createCheckboxList = (container, values, type) => {
+                container.innerHTML = '';
+                values.forEach(value => {
+                    const div = document.createElement('div');
+                    div.className = 'checkbox-item';
+                    div.innerHTML = `
+                        <label class="cursor-pointer flex items-center">
+                            <input type="checkbox" value="${value}" class="form-checkbox h-4 w-4 text-indigo-600 transition duration-150 ease-in-out mr-2 ${type}-checkbox">
+                            <span class="khmer-font">${value}</span>
+                        </label>
+                    `;
+                    container.appendChild(div);
+                });
             };
 
-            // Step 4: Function to render the table with filtered data
+            // Step 4: Function to update the display text for custom dropdowns
+            const updateDisplayText = (type) => {
+                const checkboxes = document.querySelectorAll(`.${type}-checkbox`);
+                const allCheckbox = document.getElementById(`${type}-all-checkbox`);
+                const displayText = document.getElementById(`${type}-display-text`);
+                
+                const selectedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+                const totalCount = checkboxes.length;
+
+                if (selectedCount === 0 || selectedCount === totalCount) {
+                    displayText.textContent = "All";
+                    allCheckbox.checked = selectedCount === totalCount;
+                } else {
+                    displayText.textContent = `${selectedCount} selected`;
+                    allCheckbox.checked = false;
+                }
+            };
+            
+            // Step 5: Function to handle filtering logic
+            const applyFilters = () => {
+                const year = yearSelect.value;
+                const quarter = quarterSelect.value;
+                const selectedMonths = Array.from(document.querySelectorAll('.month-checkbox:checked')).map(cb => cb.value);
+                const selectedProvinces = Array.from(document.querySelectorAll('.province-checkbox:checked')).map(cb => cb.value);
+
+                const filtered = data.filter(item => {
+                    const yearMatch = (year === 'all' || item.Year == year);
+                    const quarterMatch = (quarter === 'all' || item.Quarter === quarter);
+                    const monthMatch = (selectedMonths.length === 0 || selectedMonths.includes(item.MonthName));
+                    const provinceMatch = (selectedProvinces.length === 0 || selectedProvinces.includes(item.Province));
+                    
+                    return yearMatch && quarterMatch && monthMatch && provinceMatch;
+                });
+
+                renderTable(filtered);
+            };
+
+            // Step 6: Function to render the table with filtered data
             const renderTable = (filteredData) => {
-                reportBody.innerHTML = ''; // Clear the current table body
+                reportBody.innerHTML = '';
                 if (filteredData.length === 0) {
                     const noDataRow = document.createElement('tr');
                     noDataRow.innerHTML = `<td colspan="10" class="text-center py-4 text-gray-500">No data found.</td>`;
                     reportBody.appendChild(noDataRow);
                     return;
                 }
-
                 filteredData.forEach(item => {
                     const row = document.createElement('tr');
                     row.className = 'hover:bg-gray-100 transition-colors';
@@ -192,28 +294,8 @@
                 });
             };
 
-            // Step 5: Function to handle filtering logic
-            const applyFilters = () => {
-                const year = yearSelect.value;
-                const quarter = quarterSelect.value;
-                const month = monthSelect.value;
-                const province = provinceSelect.value;
-
-                const filtered = data.filter(item => {
-                    const yearMatch = (year === 'all' || item.Year == year);
-                    const quarterMatch = (quarter === 'all' || item.Quarter === quarter);
-                    const monthMatch = (month === 'all' || item.MonthName === month);
-                    const provinceMatch = (province === 'all' || item.Province === province);
-
-                    return yearMatch && quarterMatch && monthMatch && provinceMatch;
-                });
-
-                renderTable(filtered);
-            };
-
-            // Step 6: Function to handle PDF download
+            // Step 7: Function to handle PDF download
             const downloadPdf = () => {
-                // Change button text and disable to indicate loading
                 downloadBtn.textContent = 'Generating...';
                 downloadBtn.disabled = true;
 
@@ -226,33 +308,33 @@
                 // Construct the HTML for the PDF with custom styles
                 pdfContent.innerHTML = `
                     <style>
-                        body { 
-                            font-family: 'Battambang', sans-serif; 
-                            margin: 0;
-                            padding: 0;
-                        }
+                        body {  
+                            font-family: 'Battambang', sans-serif;  
+                            margin: 0; 
+                            padding: 0; 
+                        } 
                         /* Styles for the table within the PDF */
-                        .pdf-table { 
-                            width: 100%; 
-                            border-collapse: collapse; 
+                        .pdf-table {  
+                            width: 100%;  
+                            border-collapse: collapse;  
                         }
-                        .pdf-table th, .pdf-table td { 
-                            padding: 1px; 
-                            border: 1px solid #ccc; 
-                            text-align: center; 
-                            font-size: 12px; /* Smaller font size to fit more columns */
+                        .pdf-table th, .pdf-table td {  
+                            padding: 1px;  
+                            border: 1px solid #ccc;  
+                            text-align: center;  
+                            font-size: 11px; /* Smaller font size to fit more columns */
                         }
-                        .pdf-table th { 
-                            background-color: #f2f2f2; 
+                        .pdf-table th {  
+                            background-color: #f2f2f2;  
                             font-weight: bold;
                         }
                         .khmer-font {
                             font-family: 'Battambang', cursive;
                         }
-                        h1 { 
-                            font-family: 'Battambang', sans-serif; 
-                            font-size: 24px; 
-                            text-align: center; 
+                        h1 {  
+                            font-family: 'Battambang', sans-serif;  
+                            font-size: 24px;  
+                            text-align: center;  
                             margin-bottom: 5px;
                         }
                         h2 {
@@ -312,10 +394,9 @@
                 });
             };
 
-            // Step 7: Fetch the data and initialize the app
+            // Step 8: Fetch data and initialize the app
             const fetchDataAndInitialize = async () => {
                 const n8nDataUrl = 'https://n8n.analyticalx.org/webhook/user_interactive';
-
                 try {
                     const response = await fetch(n8nDataUrl);
                     if (!response.ok) {
@@ -326,28 +407,87 @@
                     if (apiResponse && apiResponse[0] && apiResponse[0].records) {
                         data = apiResponse[0].records;
                         
-                        populateFilters();
+                        // Populate year and quarter dropdowns
+                        const uniqueYears = getUniqueValues('Year');
+                        const uniqueQuarters = getUniqueValues('Quarter');
+                        const createSingleOptions = (selectElement, values) => {
+                            selectElement.innerHTML = `<option value="all">All</option>`;
+                            values.forEach(value => {
+                                const option = document.createElement('option');
+                                option.value = value;
+                                option.textContent = value;
+                                selectElement.appendChild(option);
+                            });
+                        };
+                        createSingleOptions(yearSelect, uniqueYears);
+                        createSingleOptions(quarterSelect, uniqueQuarters);
+
+                        // Populate month and province checkboxes
+                        const uniqueMonths = getUniqueValues('MonthName');
+                        const uniqueProvinces = getUniqueValues('Province');
+                        createCheckboxList(monthCheckboxList, uniqueMonths, 'month');
+                        createCheckboxList(provinceCheckboxList, uniqueProvinces, 'province');
+                        
                         applyFilters();
 
-                        // Add event listeners to each filter
+                        // Add event listeners for single-select dropdowns
                         yearSelect.addEventListener('change', applyFilters);
                         quarterSelect.addEventListener('change', applyFilters);
-                        monthSelect.addEventListener('change', applyFilters);
-                        provinceSelect.addEventListener('change', applyFilters);
 
-                        // Add event listener for the new download button
+                        // Add event listeners for custom dropdowns
+                        monthButton.addEventListener('click', () => monthDropdown.classList.toggle('open'));
+                        provinceButton.addEventListener('click', () => provinceDropdown.classList.toggle('open'));
+                        document.addEventListener('click', (event) => {
+                            if (!monthDropdown.contains(event.target) && !monthButton.contains(event.target)) {
+                                monthDropdown.classList.remove('open');
+                            }
+                            if (!provinceDropdown.contains(event.target) && !provinceButton.contains(event.target)) {
+                                provinceDropdown.classList.remove('open');
+                            }
+                        });
+
+                        // Event listeners for "Select All" checkboxes
+                        monthAllCheckbox.addEventListener('change', (e) => {
+                            document.querySelectorAll('.month-checkbox').forEach(cb => {
+                                cb.checked = e.target.checked;
+                            });
+                            updateDisplayText('month');
+                            applyFilters();
+                        });
+
+                        provinceAllCheckbox.addEventListener('change', (e) => {
+                            document.querySelectorAll('.province-checkbox').forEach(cb => {
+                                cb.checked = e.target.checked;
+                            });
+                            updateDisplayText('province');
+                            applyFilters();
+                        });
+
+                        // Event listeners for individual checkboxes
+                        document.querySelectorAll('.month-checkbox').forEach(cb => {
+                            cb.addEventListener('change', () => {
+                                updateDisplayText('month');
+                                applyFilters();
+                            });
+                        });
+
+                        document.querySelectorAll('.province-checkbox').forEach(cb => {
+                            cb.addEventListener('change', () => {
+                                updateDisplayText('province');
+                                applyFilters();
+                            });
+                        });
+
+                        // Add event listener for the download button
                         downloadBtn.addEventListener('click', downloadPdf);
                     } else {
-                        throw new Error("Invalid data format received from the API. The expected structure is missing.");
+                        throw new Error("Invalid data format received from the API.");
                     }
-
                 } catch (error) {
                     console.error("Could not fetch data:", error);
                     reportBody.innerHTML = `<tr><td colspan="10" class="text-center py-4 text-red-500">Failed to load data. Please check the console for details.</td></tr>`;
                 }
             };
-
-            // Start the process by fetching the data
             fetchDataAndInitialize();
         })();
     </script>
